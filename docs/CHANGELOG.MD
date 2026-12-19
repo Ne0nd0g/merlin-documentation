@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 Use `sphinx-build --version` to determine the current version of sphinx in use
 
+## [Unreleased]
+
+### Changed
+
+- Document immediate `URLS` updates and validation for running HTTP-family listeners.
+
 ## 2.1.0 - 2023-11-03
 
 ### Added

@@ -203,9 +203,15 @@ The ``Port`` configuration option is used to set the port that the Listener will
 URLS
 ----
 
-The ``URLS`` configuration option is used to set the URLs that the HTTP server can receive Merlin Agent traffic on.
-Provide a comma separated list of URLs as a string.
-The HTTP server will reject Agent messages that are received on URLs not in the list.
+The ``URLS`` configuration option sets the path patterns on which an HTTP-family listener receives Merlin Agent traffic.
+The default is ``/``. Provide a comma-separated list such as ``/one,/two``; spaces around entries are trimmed.
+An exact path such as ``/one`` matches that path, while a pattern ending in ``/`` also matches paths beneath it.
+
+Changing ``URLS`` on a running listener takes effect for the next request without stopping or restarting it.
+Added paths receive traffic, removed paths stop routing, and retained paths continue to work. The value shown by
+``info`` reflects the active list. Empty, duplicate, malformed, or conflicting entries return an error and leave
+the previous list and routes in place. Specify path patterns; full URLs and query-bearing entries have no defined
+behavior here.
 
 .. _X509Cert:
 

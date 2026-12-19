@@ -369,7 +369,7 @@ The ``main`` command returns to the Main menu
 restart
 -------
 
-The ``restart`` command stops the current listener and then immediately starts it. This is useful to apply configuration changes made with the ``set`` command.
+The ``restart`` command requests a listener restart. Changes to ``URLS`` on a running HTTP-family listener apply immediately and do not require this command.
 
 .. code-block:: html
 
