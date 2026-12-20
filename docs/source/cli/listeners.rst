@@ -14,6 +14,10 @@ Some Listeners have an associated associated server, like an HTTP server, not to
 Peer-to-peer Listeners do not have a server because traffic is passed to them through delegate messages, they don't
 actually bind to a network interface.
 
+Restarting a running HTTP, HTTPS, H2C, HTTP2, or HTTP3 listener rebinds its configured address and resumes agent
+traffic on its configured paths. The listener keeps its ID and configuration. If the address cannot be rebound or
+serving cannot start, the restart reports an error and the listener is not reported as running.
+
 Available Listener types are:
 
 * **HTTP** - Uses the HTTP/1.1 protocol to communicate with Merlin Agents without TLS

@@ -11,6 +11,7 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 ### Changed
 
 - Document immediate `URLS` updates and validation for running HTTP-family listeners.
+- Document reliable HTTP-family listener restart and startup errors.
 
 ## 2.1.0 - 2023-11-03
 

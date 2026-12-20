@@ -369,7 +369,10 @@ The ``main`` command returns to the Main menu
 restart
 -------
 
-The ``restart`` command requests a listener restart. Changes to ``URLS`` on a running HTTP-family listener apply immediately and do not require this command.
+The ``restart`` command stops and rebinds a running HTTP-family listener at its configured address.
+When it reports success, the listener is serving again with the same ID, configuration, and agent routes.
+If it cannot bind or start serving, the command reports the startup error and the listener is not reported as running.
+Changes to ``URLS`` on a running HTTP-family listener apply immediately and do not require this command.
 
 .. code-block:: html
 
