@@ -68,7 +68,7 @@ The ``core`` commands are available to every agent regardless of which operating
       ipconfig  | Get the network interface      | ipconfig
                 | information where the Agent is |
                 | running                        |
-      ja3       | Change the Agent's JA3 TLS     | ja3 signature
+      ja3       | Change the Agent's JA3 TLS     | ja3 signature [rollback-count]
                 | signature to the one provided  |
       jobs      | Display all unfinished jobs    | jobs
       kill      | Terminate a running process    | kill pid
@@ -869,7 +869,7 @@ The ``info`` command is used to get information about a specific agent to includ
 * **Agent Failed Check In** - The total number of failed check in attempts
 * **Agent Kill Date** - The date the agent will quit running. ``1970-01-01T00:00:00Z`` signifies that the kill date is not set
 * **Agent Communication Protocol** - The protocol the agent is currently communicating over
-* **Agent JA3 TLS Client Signature** - The JA3 client signature. If empty then the default Merlin signature is being used
+* **Agent JA3 TLS Client Signature** - The active JA3 signature. After an automatic rollback it is empty, indicating that the protocol-selected client is in use.
 
 .. code-block:: text
 
@@ -1004,20 +1004,22 @@ ja3
 ---
 
 .. note::
-    USAGE: ``ja3 signature``
+    USAGE: ``ja3 signature [rollback-count]``
 
 `JA3 is a method for fingerprinting TLS clients on the wire <https://engineering.salesforce.com/tls-fingerprinting-with-ja3-and-ja3s-247362855967>`_. Every TLS client has a unique signature depending on its configuration of the following TLS options: ``SSLVersion,Ciphers,Extensions,EllipticCurves,EllipticCurvePointFormats``.
 
 The ``ja3`` option allows the agent to create a TLS client based on the provided JA3 hash signature. This is useful to evade detections based on a JA3 hash for a known tool (e.g.,. Merlin). `This <https://engineering.salesforce.com/gquic-protocol-analysis-and-fingerprinting-in-zeek-a4178855d75f>`_ article documents a JA3 fingerprint for Merlin. Known JA3 signatures can be downloaded from https://ja3er.com/
 
 .. note::
-    Make sure the input JA3 hash will enable communications with the Server. For example, if you leverage a JA3 hash that only supports SSLv2 and the server does not support that protocol, then they will not be able to communicate. The ``-ja3`` flag will override the the ``-proto`` flag and will cause the agent to use the protocol provided in the JA3 hash.
+    The signature is checked before the server tasks the agent. The optional rollback count defaults to three consecutive failed sends. ``0`` disables rollback for that command. A successful check-in with the new signature resets the failure streak and keeps it active. A later ``ja3`` command replaces the pending rollback policy.
 
-This example will create a TLS client with a JA3 hash of ``51a7ad14509fd614c7bb3a50c4982b8c`` that matches Java based malware such as Neutrino and Nuclear Exploit Kit (EK).
+If ``maxretry`` is lower than the rollback count, the agent restores its protocol-selected client at the ``maxretry`` limit and gives that client one ordinary check-in attempt. If that also fails, normal ``maxretry`` behavior applies. ``maxretry 0`` still permits a configured JA3 rollback. The rollback preserves queued results and other communication settings. A successful recovery clears the JA3 value shown by ``info`` and emits a server event. Startup ``-ja3`` is outside this rollback policy.
+
+The example selects a TLS 1.2 ClientHello with the shown cipher suites and extensions.
 
 .. code-block:: text
 
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» ja3 769,49161-49171-47-49156-49166-51-50-49159-49169-5-49154-49164-49160-49170-10-49155-49165-22-19-4-255,10-11-0,23-1-3-19-21-6-7-9-10-24-11-12-25-13-14-15-16-17-2-18-4-5-20-8-22,0
+    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» ja3 771,49195-49199-47,0-10-11-13,23-24,0 3
     Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]»
     [-] Created job DWXtIAdjYz for agent c1090dbc-f2f7-4d90-a241-86e0c0217786
 

@@ -105,6 +105,8 @@ documents a JA3 fingerprint for Merlin. Known JA3 signatures can be downloaded f
 **NOTE:** Make sure the input JA3 hash will enable communications with the Server. For example, if you leverage a JA3
 hash that only supports SSLv2 and the server does not support that protocol, then they will not be able to communicate.
 The ``-ja3`` flag will override the the ``-proto`` flag and will cause the agent to use the protocol provided in the JA3 hash.
+Automatic rollback applies only to a ``ja3`` command received while the agent is running. A startup ``-ja3``
+signature stays active until an operator changes it or the agent exits.
 
 killdate
 ========

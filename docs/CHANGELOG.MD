@@ -14,6 +14,7 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 
 ### Changed
 
+- Document JA3 rollback counts, recovery behavior, agent information, and the startup JA3 exception.
 - Document immediate `URLS` updates and validation for running HTTP-family listeners.
 - Document reliable HTTP-family listener restart and startup errors.
 
