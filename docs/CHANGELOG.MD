@@ -8,6 +8,10 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 
 ## [Unreleased]
 
+### Added
+
+- Document the protected server configuration file, launch flag precedence, and automatic listener restoration and saves.
+
 ### Changed
 
 - Document immediate `URLS` updates and validation for running HTTP-family listeners.

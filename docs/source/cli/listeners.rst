@@ -18,6 +18,8 @@ Restarting a running HTTP, HTTPS, H2C, HTTP2, or HTTP3 listener rebinds its conf
 traffic on its configured paths. The listener keeps its ID and configuration. If the address cannot be rebound or
 serving cannot start, the restart reports an error and the listener is not reported as running.
 
+When the server starts with :doc:`-config </server/configuration>`, successful listener creation, option edits, starts, stops, and deletion are saved before success is reported. The next server process restores each listener ID, its complete options, and its running or stopped state. A save failure is surfaced to the operator; inspect the live state and file before retrying. Without ``-config``, listener changes remain in memory.
+
 Available Listener types are:
 
 * **HTTP** - Uses the HTTP/1.1 protocol to communicate with Merlin Agents without TLS
@@ -71,9 +73,7 @@ ID
 The ``ID`` is a UUID for the instantiated listener tracked on the Merlin Server.
 If this value is not set, a random one will be generated when the Listener is created.
 
-The ``ID`` field can be set to a specific UUID before it is created.
-This is useful when the Server is restarted and the Listener needs to be recreated.
-It is also useful when a peer-to-peer Agent was configured to communicat with a specific Listener ID does not exist.
+The configuration file preserves listener IDs across process restarts. A peer-to-peer listener can still be created with a specific UUID through the CLI. HTTP-family listener creation assigns an ID even if one was supplied through the CLI; saved IDs are restored from the trusted configuration file.
 
 .. _Listener Name:
 

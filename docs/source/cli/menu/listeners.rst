@@ -2,6 +2,8 @@
 Listener Menu
 #############
 
+With server ``-config`` enabled, the listener menu saves successful create, configure, start, stop, and delete commands before reporting success. A save error appears as a command error. See :doc:`server configuration </server/configuration>` for restoration and file recovery.
+
 Main
 ====
 

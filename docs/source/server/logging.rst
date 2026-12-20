@@ -8,7 +8,7 @@ Logging
 
 The Merlin Server creates a log file in the ``data/log`` directory called ``merlinServerLog.txt`` and **ALSO** writes
 messages to STDOUT where the server was executed. The default logging level is ``INFO``. Use the ``debug``, ``trace``,
-and ``extra`` flags to enable more verbose logging.
+and ``extra`` flags to enable more verbose logging. These launch settings can also be stored in the :doc:`server configuration file <configuration>`; explicit flags override the file for that run.
 
 .. code-block:: text
 

@@ -20,8 +20,12 @@ Command Line Flags
     Usage of merlin-server:
       -addr string
             The address to listen on for client connections (default "127.0.0.1:50051")
+      -config string
+            Load and save server and listener configuration at this path
       -debug
             Enable debug logging
+      -dotnetBin string
+            File path to the SharpGen dotnet executable (default "dotnet")
       -extra
             Enable extra debug logging
       -password string
@@ -38,6 +42,11 @@ Command Line Flags
             Enable trace logging
       -version
             Print the version number and exit
+
+config
+^^^^^^
+
+Use ``-config`` to load a versioned local configuration file and automatically save successful listener changes. See :doc:`configuration` for the full schema, restore behavior, file protection, and examples. An explicit launch flag overrides the value in the file for that run. Without ``-config``, listeners remain in memory only.
 
 addr
 ^^^^
@@ -58,6 +67,11 @@ The ``debug`` flag enables the ``debug`` log level for the Merlin Server and wri
 
     {"time":"2023-10-17T14:43:27.333763628-04:00","level":"DEBUG","source":{"function":"github.com/Ne0nd0g/merlin/pkg/authenticators/opaque.(*Authenticator).Authenticate","file":"/merlin/pkg/authenticators/opaque/opaque.go","line":78},"msg":"Received OPAQUE message","OPAQUE type":1,"Agent":"6b25e714-93fb-45e6-85c8-38963efd09d9"}
     {"time":"2023-10-17T14:43:27.333886943-04:00","level":"DEBUG","source":{"function":"github.com/Ne0nd0g/merlin/pkg/authenticators/opaque.(*Authenticator).registrationInit","file":"/merlin/pkg/authenticators/opaque/opaque.go","line":128},"msg":"Received new agent OPAQUE user registration initialization from 6b25e714-93fb-45e6-85c8-38963efd09d9"}
+
+dotnetBin
+^^^^^^^^^
+
+The ``dotnetBin`` flag sets the SharpGen dotnet executable path at launch. It can also be set in the configuration file, but it is never mutable through an operator RPC.
 
 extra
 ^^^^^

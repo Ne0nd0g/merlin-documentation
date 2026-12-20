@@ -62,6 +62,7 @@ the HTTP/1.1, HTTP/2, and HTTP/3 protocols. HTTP/3 is the combination of HTTP/2 
    :caption: Merlin Server
 
    server/server
+   server/configuration
    server/logging
    server/x509
 
