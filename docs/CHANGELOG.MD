@@ -10,7 +10,7 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 
 ### Added
 
-- Document the protected server configuration file, launch flag precedence, and automatic listener restoration and saves.
+- Document the protected server configuration file, launch flag precedence, and automatic listener restoration and saves. Thanks to @k33pn3xtlvl for proposing server-side listener persistence in [PR #154](https://github.com/Ne0nd0g/merlin/pull/154).
 
 ### Changed
 
