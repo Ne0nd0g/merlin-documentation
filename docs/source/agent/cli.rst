@@ -18,7 +18,7 @@ The following command line flags can be used when executing Merlin agent:
       -host string
             HTTP Host header
       -ja3 string
-            JA3 signature string (not the MD5 hash). Overrides -proto flag
+            JA3 signature string (not the MD5 hash). Overrides -proto & -parrot flags
       -killdate string
             The date, as a Unix EPOCH timestamp, that the agent will quit running (default "0")
       -listener string
@@ -104,7 +104,7 @@ documents a JA3 fingerprint for Merlin. Known JA3 signatures can be downloaded f
 
 **NOTE:** Make sure the input JA3 hash will enable communications with the Server. For example, if you leverage a JA3
 hash that only supports SSLv2 and the server does not support that protocol, then they will not be able to communicate.
-The ``-ja3`` flag will override the the ``-proto`` flag and will cause the agent to use the protocol provided in the JA3 hash.
+The ``-ja3`` flag will override the ``-proto`` and ``-parrot`` flags and will cause the agent to use the protocol provided in the JA3 hash.
 Automatic rollback applies only to a ``ja3`` command received while the agent is running. A startup ``-ja3``
 signature stays active until an operator changes it or the agent exits.
 
@@ -140,7 +140,8 @@ parrot
 ======
 
 The ``-parrot`` flag is used to configure the HTTP TLS client to parrot or mimic a specific browser.
-This setting will override the ``-ja3`` flag.
+The agent must use the ``https`` or ``h2`` protocol, and it does not start when it does not recognize the value.
+The ``-ja3`` flag overrides this setting.
 Examples of some supported values are:
 
 * ``HelloChrome_Auto``
@@ -153,7 +154,11 @@ Examples of some supported values are:
 * ``Hello360_Auto``
 * ``HelloQQ_Auto``
 
-A full list of options can be found in the ``u_common.go`` file in the `utls library <https://github.com/refraction-networking/utls/tree/master>`_.
+The agent accepts the names in the `uTLS 1.8.2 <https://github.com/refraction-networking/utls/blob/v1.8.2/u_common.go>`_
+``u_common.go`` file, except ``HelloCustom`` and the names that contain ``PSK``.
+
+Automatic rollback applies only to a ``parrot`` command received while the agent is running. A startup ``-parrot``
+value stays active until an operator changes it or the agent exits.
 
 proto
 =====

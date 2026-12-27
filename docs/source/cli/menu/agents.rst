@@ -1011,7 +1011,7 @@ ja3
 The ``ja3`` option allows the agent to create a TLS client based on the provided JA3 hash signature. This is useful to evade detections based on a JA3 hash for a known tool (e.g.,. Merlin). `This <https://engineering.salesforce.com/gquic-protocol-analysis-and-fingerprinting-in-zeek-a4178855d75f>`_ article documents a JA3 fingerprint for Merlin. Known JA3 signatures can be downloaded from https://ja3er.com/
 
 .. note::
-    The signature is checked before the server tasks the agent. The optional rollback count defaults to three consecutive failed sends. ``0`` disables rollback for that command. A successful check-in with the new signature resets the failure streak and keeps it active. A later ``ja3`` command replaces the pending rollback policy.
+    The signature is checked before the server tasks the agent. The optional rollback count defaults to three consecutive failed sends. ``0`` disables rollback for that command. A successful check-in with the new signature resets the failure streak and keeps it active. A later ``ja3`` command, or a ``parrot`` command with a browser string, replaces the pending rollback policy.
 
 If ``maxretry`` is lower than the rollback count, the agent restores its protocol-selected client at the ``maxretry`` limit and gives that client one ordinary check-in attempt. If that also fails, normal ``maxretry`` behavior applies. ``maxretry 0`` still permits a configured JA3 rollback. The rollback preserves queued results and other communication settings. A successful recovery clears the JA3 value shown by ``info`` and emits a server event. Startup ``-ja3`` is outside this rollback policy.
 
@@ -1755,8 +1755,8 @@ parrot
     USAGE: ``parrot browserString``
 
 The ``parrot`` command changes the HTTP client's TLS configuration to match the provided browser string.
+It takes effect on the running agent and replaces an active ``ja3`` signature.
 Tab completion contains **some** of, but not all, the supported browser strings.
-This setting will override the ``ja3`` setting.
 Examples of some supported values are:
 
 * ``HelloChrome_Auto``
@@ -1769,8 +1769,16 @@ Examples of some supported values are:
 * ``Hello360_Auto``
 * ``HelloQQ_Auto``
 
-A full list of options can be found in the ``u_common.go`` file in the `utls library <https://github.com/refraction-networking/utls/tree/master>`_.
+The agent accepts the names in the `uTLS 1.8.2 <https://github.com/refraction-networking/utls/blob/v1.8.2/u_common.go>`_ ``u_common.go`` file, except ``HelloCustom`` and the names that contain ``PSK``.
 
+.. note::
+    The agent must use the ``https`` or ``h2`` protocol. On any other protocol, or when the agent does not recognize the browser string, the command returns an error and the agent keeps its current client.
+
+Use ``parrot ""`` to return the agent to its protocol's default client. This does not clear an active ``ja3`` signature; use ``ja3 ""`` for that.
+
+If the agent cannot check in with the new browser string, it returns to its protocol's default client after three consecutive failed sends, or at the ``maxretry`` limit if that is lower. The default client then gets one ordinary check-in attempt. If that also fails, normal ``maxretry`` behavior applies. The count of three cannot be changed. A successful check-in resets the failure streak and keeps the browser string active.
+
+The rollback preserves queued results. It does not restore a ``ja3`` signature that the browser string replaced, and the server does not emit an event for it. Startup ``-parrot`` is outside this rollback policy.
 
 pipes
 -----

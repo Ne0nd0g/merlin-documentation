@@ -15,6 +15,8 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 ### Changed
 
 - Document JA3 rollback counts, recovery behavior, agent information, and the startup JA3 exception.
+- Document the `parrot` command's required protocols, error handling, reset, JA3 replacement and rollback, and the browser strings the agent accepts.
+- Correct the startup precedence of `-ja3` and `-parrot`: `-ja3` overrides `-parrot`.
 - Document immediate `URLS` updates and validation for running HTTP-family listeners.
 - Document reliable HTTP-family listener restart and startup errors.
 
