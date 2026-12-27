@@ -140,7 +140,8 @@ parrot
 ======
 
 The ``-parrot`` flag is used to configure the HTTP TLS client to parrot or mimic a specific browser.
-The agent must use the ``https`` or ``h2`` protocol, and it does not start when it does not recognize the value.
+It applies to the ``https`` and ``h2`` protocols. On any other protocol, the agent ignores the value and starts with that
+protocol's default client. On ``https`` and ``h2``, the agent does not start when it does not recognize the value.
 The ``-ja3`` flag overrides this setting.
 Examples of some supported values are:
 

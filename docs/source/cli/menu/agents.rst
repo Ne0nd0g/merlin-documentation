@@ -1774,7 +1774,7 @@ The agent accepts the names in the `uTLS 1.8.2 <https://github.com/refraction-ne
 .. note::
     The agent must use the ``https`` or ``h2`` protocol. On any other protocol, or when the agent does not recognize the browser string, the command returns an error and the agent keeps its current client.
 
-Use ``parrot ""`` to return the agent to its protocol's default client. This does not clear an active ``ja3`` signature; use ``ja3 ""`` for that.
+Use ``parrot ""`` to return the agent to its protocol's default client. This does not clear an active ``ja3`` signature; use ``ja3 ""`` for that, which also clears the browser string.
 
 If the agent cannot check in with the new browser string, it returns to its protocol's default client after three consecutive failed sends, or at the ``maxretry`` limit if that is lower. The default client then gets one ordinary check-in attempt. If that also fails, normal ``maxretry`` behavior applies. The count of three cannot be changed. A successful check-in resets the failure streak and keeps the browser string active.
 
