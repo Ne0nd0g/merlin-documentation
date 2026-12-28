@@ -178,13 +178,26 @@ The ``-proto`` flag specifies what protocol the Merlin Agent will use to communi
 * ``smb-bind`` protocol is for peer-to-peer agents to bind to a SMB named pipe and wait for a connection from a parent Agent
 * ``smb-reverse`` protocol is for peer-to-peer agents to connect to a SMB named pipe on a parent Agent
 
+.. _agent-proxy:
+
 proxy
 =====
 
 The ``-proxy`` flag is used to force HTTP/1.1 communications to go through a known proxy.
-At this time the Merlin Agent **WILL NOT** automatically detect if a host is configured to use a proxy.
 The HTTP/2 protocol does not support using a proxy. If a proxy is required to egress a network,
 use the ``http`` or ``https`` protocols.
+
+On Windows, the WinHTTP client accepts an explicit HTTP proxy such as ``http://proxy.example:8080``
+for both HTTP and HTTPS requests. It uses that proxy in preference to Windows proxy settings and
+bypass rules. Proxy authentication and other proxy schemes are not supported by this client;
+invalid or unsupported proxy values return an error. An unavailable explicit proxy does not cause
+a retry through Windows' automatic proxy or a direct connection.
+
+When ``-proxy`` is empty, WinHTTP retains automatic Windows system/per-user proxy selection,
+including direct access when Windows selects it. This does not select a proxy from ``HTTP_PROXY``
+or ``HTTPS_PROXY``. The Go, JA3 and parrot clients use their own proxy configuration and do not
+discover Windows proxy settings. Clearing or rolling back a JA3 or parrot setting restores
+WinHTTP with the payload's original proxy value.
 
 psk
 ===
