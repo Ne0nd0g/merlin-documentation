@@ -183,15 +183,29 @@ The ``-proto`` flag specifies what protocol the Merlin Agent will use to communi
 proxy
 =====
 
-The ``-proxy`` flag is used to force HTTP/1.1 communications to go through a known proxy.
+The ``-proxy`` flag selects a known proxy for HTTP/1.1 communications.
 The HTTP/2 protocol does not support using a proxy. If a proxy is required to egress a network,
 use the ``http`` or ``https`` protocols.
 
 On Windows, the WinHTTP client accepts an explicit HTTP proxy such as ``http://proxy.example:8080``
-for both HTTP and HTTPS requests. It uses that proxy in preference to Windows proxy settings and
-bypass rules. Proxy authentication and other proxy schemes are not supported by this client;
-invalid or unsupported proxy values return an error. An unavailable explicit proxy does not cause
-a retry through Windows' automatic proxy or a direct connection.
+for both HTTP and HTTPS requests. It selects that proxy in preference to Windows automatic
+proxy settings while retaining native WinHTTP destination handling. Proxy authentication and
+other proxy schemes are not supported by this client; invalid or unsupported proxy values
+return an error.
+
+.. note::
+
+    Loopback destinations can connect directly despite an explicit proxy. On Windows Server
+    2022 (build 20348), HTTP and HTTPS requests to a ``127.0.0.1`` origin went directly both
+    while the selected proxy was working and after it closed. Merlin preserves that native
+    behavior. Use a non-loopback destination when checking that traffic traverses a proxy.
+    This limitation concerns the destination; a proxy listening on loopback can still serve
+    requests for other destinations.
+
+    `WinINet documents implicit loopback bypass <https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-internetopenw>`_.
+    The `WinHTTP reference <https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopen>`_
+    does not specify the same behavior for its named-proxy mode. The recorded observation
+    does not establish identical behavior across all Windows versions or WinINet parity.
 
 When ``-proxy`` is empty, WinHTTP retains automatic Windows system/per-user proxy selection,
 including direct access when Windows selects it. This does not select a proxy from ``HTTP_PROXY``

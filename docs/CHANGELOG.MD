@@ -14,7 +14,7 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 
 ### Changed
 
-- Document WinHTTP's explicit HTTP proxy precedence, unsupported authentication, and automatic Windows proxy selection when no payload proxy is supplied.
+- Document WinHTTP's explicit HTTP proxy selection, unsupported authentication, automatic Windows selection when no payload proxy is supplied, and observed direct routing of loopback destinations on Windows Server 2022.
 - Document JA3 rollback counts, recovery behavior, agent information, and the startup JA3 exception.
 - Document the `parrot` command's required protocols, error handling, reset, JA3 replacement and rollback, and the browser strings the agent accepts.
 - Correct the startup precedence of `-ja3` and `-parrot`: `-ja3` overrides `-parrot`.
