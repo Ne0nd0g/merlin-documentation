@@ -121,11 +121,36 @@ abandoned file.
 Upgrade order
 -------------
 
-Publish/install the matching shared message contract first, then the server and
-Agent, then the CLI generated from that server RPC contract. Rebuild the DLL
-against the matching Agent. The existing Go module paths remain unchanged. The shared message contract
-is additive, but retiring legacy file-transfer RPC behavior is an intentional
-compatibility break documented in the release notes. Use the release notes' compatible dependency versions together;
-matching product version numbers are not required. Upgrade all routing parents
-before transferring files through peers. Standalone transfer support does not
-change Mythic integration dependencies.
+The first compatible standalone release set uses these minimum versions once
+published:
+
+.. list-table:: First releases with ``merlin-file-transfer/1`` support
+   :header-rows: 1
+   :widths: 35 25 40
+
+   * - Component
+     - First release
+     - Go module family
+   * - Shared message
+     - ``v1.5.0``
+     - ``github.com/Ne0nd0g/merlin-message``
+   * - Server
+     - ``v2.4.0``
+     - ``github.com/Ne0nd0g/merlin/v2``
+   * - Agent
+     - ``v2.7.0``
+     - ``github.com/Ne0nd0g/merlin-agent/v2``
+   * - CLI
+     - ``v1.4.0``
+     - ``github.com/Ne0nd0g/merlin-cli``
+   * - Agent DLL wrapper, when used
+     - ``v2.6.0``
+     - ``github.com/Ne0nd0g/merlin-agent-dll/v2``
+
+Publish/install the shared message contract first, then the server and Agent,
+then the CLI generated from that server RPC contract. Build the DLL wrapper
+against Agent ``v2.7.0``. The existing Go module paths remain unchanged. The
+shared contract is additive, but retiring legacy file-transfer RPC behavior is
+an intentional compatibility break. Upgrade all routing parents before
+transferring files through peers. Standalone transfer support does not change
+Mythic integration dependencies.
