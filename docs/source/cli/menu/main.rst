@@ -6,7 +6,7 @@ This is the default menu presented when starting the Merlin server.
 To view available commands for this menu, type `help` and press enter.
 Tab completion can be used at any time to provide the user a list of commands that can be selected.
 
-| Merlin is equipped with a tab completion system that can be used to see what commands are available at any given time.
+Merlin is equipped with a tab completion system that can be used to see what commands are available at any given time.
 Hit double tab to get a list of all available commands for the current menu context.
 
 .. code-block:: text
@@ -555,3 +555,12 @@ The ``version`` command is used to simply print the version numbers of the runni
 
     Merlin»
 
+
+
+transfer / transfers
+--------------------
+
+``transfers`` lists all transfers visible through the current server connection.
+``transfer JOB_ID`` shows progress and ``transfer cancel JOB_ID`` requests
+cancellation. These commands also work in an Agent menu. See
+:doc:`../file-transfers` for confirmed progress, timing and cleanup semantics.

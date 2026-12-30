@@ -28,6 +28,8 @@ Command Line Flags
             File path to the SharpGen dotnet executable (default "dotnet")
       -extra
             Enable extra debug logging
+      -file-transfer-chunk-size int
+            Default raw file-transfer chunk bytes (default 524288)
       -password string
             the password to for CLI RPC clients to connect to this server (default "merlin")
       -secure
@@ -174,3 +176,13 @@ Mutual TLS
 The Merlin Server can be configured to use mutual TLS authentication with the Merlin CLI (not for Merlin Agent connections).
 Use the ``secure`` flag to enable mutual TLS authentication and the ``tlsCA`` flag to provide a Certificate Authority
 file that was used to sign the client certificates.
+
+
+file-transfer-chunk-size
+------------------------
+
+Sets the default raw bytes per upload/download chunk, from 1024 through 1048576
+inclusive. The default is 524288. It is saved as ``fileTransferChunkSize`` with
+``-config``; explicit flags take precedence. Per-command overrides affect only
+that transfer. See :doc:`/cli/file-transfers` for staging, scheduling, progress,
+cancellation and the required component upgrade.

@@ -79,3 +79,8 @@ The ``version`` flag prints the version number of the Merlin Server and exits.
 
     $ ./merlin-cli -version
     Merlin Version: 1.0.0, Build: nonRelease
+
+.. toctree::
+   :maxdepth: 1
+
+   file-transfers

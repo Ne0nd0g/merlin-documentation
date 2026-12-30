@@ -411,29 +411,14 @@ The ``debug`` command is a switch used to enable or disable debug output to the 
 download
 --------
 
-.. note::
-    USAGE: ``download filePath``
+``download [--chunk-size BYTES] [--] filePath`` downloads an Agent-host file to
+``data/agents/<agent-id>/<source-basename>`` on the server. It returns a job ID;
+use ``transfer JOB_ID`` for receiver-confirmed progress and completion.
+Downloaded files are stored on the server, not the CLI host.
 
-The ``download`` command is used to download a file from the host where the agent is running back to the Merlin server.
-The file will be automatically saved in a folder with a name of the agent's identifier in the
-``data\agents\c1090dbc-f2f7-4d90-a241-86e0c0217786`` directory.
+Quote paths containing spaces and double backslashes where escaping is needed.
+See :doc:`../file-transfers` for examples, cancellation, timing and replacement.
 
-.. note::
-    Because ``\`` is used to escape a character, file paths require two (e.g., ``C:\\Windows``)
-
-.. note::
-    Enclose file paths containing a space with quotation marks (e.g.,. ``"C:\\Windows\\Program Files\\"``)
-
-.. warning::
-    Downloaded files are stored on the Merlin Server, not the place where the Merlin CLI is running.
-
-.. code-block:: text
-
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» download C:\\Windows\\hh.exe
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» [-]Created job NXnhJVRUSP for agent c1090dbc-f2f7-4d90-a241-86e0c0217786
-    [+]Results for job NXnhJVRUSP
-    [+]Successfully downloaded file C:\Windows\hh.exe with a size of 17920 bytes from agent to C:\merlin\data\agents\c1090dbc-f2f7-4d90-a241-86e0c0217786\hh.exe
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]»
 
 env
 ---
@@ -2782,21 +2767,20 @@ Depending on the child Agent type and configuration, the child Agent will remain
 upload
 ------
 
-.. note::
-    USAGE: ``upload sourceFilePath destinationFilePath``
+``upload [--chunk-size BYTES] [--] sourceFilePath destinationFilePath`` reads a
+file on the CLI host, stages it on the server, and delivers it to the supplied
+Agent-host destination. It returns the job ID before staging completes and keeps
+the CLI interactive. Quote paths containing spaces; use ``--`` for paths that
+start with ``-``. See :doc:`../file-transfers` for storage and cleanup behavior.
 
-The ``upload`` command is used to upload a file *from* the Merlin server *to* the host where the Merlin agent is running. The command is called by proving the location of the file on the Merlin server followed by the location to save the file on the host where the Merlin agent is running.
+transfer / transfers
+--------------------
 
-.. note::
-    Because ``\`` is used to escape a character, file paths require two (e.g., ``C:\\Windows``)
+``transfers`` lists transfers for the current Agent. ``transfer JOB_ID`` shows
+staging and receiver-confirmed delivery progress. ``transfer cancel JOB_ID``
+requests cancellation; remote cleanup follows the Agent's ordinary check-ins.
+See :doc:`../file-transfers` for terminal states and destination preservation.
 
-.. note::
-    Enclose file paths containing a space with quotation marks (e.g.,. ``"C:\\Windows\\Program Files\\"``)
-
-.. code-block:: text
-
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» upload C:\\SysinternalsSuite\\PsExec.exe C:\\Windows\\PsExec.exe
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» [-]Created job vXJsZdZLPP for agent c1090dbc-f2f7-4d90-a241-86e0c0217786
 
 uptime
 ------

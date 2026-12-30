@@ -189,3 +189,14 @@ regsvr32.exe examples:
 * ``regsvr32.exe /s /u merlin.dll``
 
 * ``regsvr32.exe /s /n /i merlin.dll``
+
+
+Transferring files
+------------------
+
+Use matched server, CLI, Agent and peer-parent releases supporting
+``merlin-file-transfer/1``. From an Agent menu, ``upload`` reads a CLI-host source
+and ``download`` saves an Agent-host source on the server. Use ``transfer JOB_ID``
+to check delivery and ``transfer cancel JOB_ID`` to cancel. Follow
+:doc:`/cli/file-transfers` for compatible upgrade order, quoted paths, chunk-size
+overrides, disk-space requirements and restart limitations.

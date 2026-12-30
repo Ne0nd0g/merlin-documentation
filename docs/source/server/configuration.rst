@@ -35,6 +35,8 @@ The ``server`` object accepts these launch settings:
      - Enable trace logging.
    * - ``extra``
      - Enable extra debug logging.
+   * - ``fileTransferChunkSize``
+     - Default raw bytes per file chunk: 524288; allowed range 1024–1048576.
    * - ``dotnetBin``
      - SharpGen dotnet executable path; set only at launch, never by RPC.
 
@@ -89,3 +91,8 @@ This minimal file lets Merlin fill the remaining server and listener defaults, a
    mkdir -p data/config && chmod 700 data/config
    ./merlinServer -config data/config/server.json
    ./merlinServer -config data/config/server.json -addr 127.0.0.1:50651
+
+File transfers use ``-file-transfer-chunk-size`` as the explicit launch override.
+Omitted ``fileTransferChunkSize`` uses 524288. Transfer state is not saved in this
+configuration file. See :doc:`/cli/file-transfers` for command overrides and
+staging/storage requirements.
