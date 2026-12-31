@@ -41,6 +41,13 @@ the HTTP/1.1, HTTP/2, and HTTP/3 protocols. HTTP/3 is the combination of HTTP/2 
    agent/custom
 
 .. toctree::
+   :maxdepth: 2
+   :hidden:
+   :caption: Mythic
+
+   mythic/index
+
+.. toctree::
    :maxdepth: 3
    :hidden:
    :caption: Merlin CLI

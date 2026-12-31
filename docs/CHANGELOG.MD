@@ -8,6 +8,10 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 
 ## [Unreleased]
 
+### Added
+
+- Add Mythic integration, native setup, troubleshooting and precise validation coverage, with navigation to bundled documentation.
+
 ### Changed
 
 - Clarify the first compatible file-transfer release order so combined server archives include matching Agent, DLL and CLI binaries.

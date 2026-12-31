@@ -1,0 +1,11 @@
+/* Wrap only the integration tables; preserve the existing site layout. */
+.rst-content .wy-table-responsive table.mythic-table {
+  width: 100%;
+  table-layout: fixed;
+}
+.rst-content .wy-table-responsive table.mythic-table td,
+.rst-content .wy-table-responsive table.mythic-table th,
+.rst-content .wy-table-responsive table.mythic-table code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
