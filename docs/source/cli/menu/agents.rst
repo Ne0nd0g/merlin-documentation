@@ -6,6 +6,10 @@ The agent menu context is used to interact with a single agent. The Merlin promp
 with the identifier for the selected agent. Type ``help`` to see a list of available commands for the agent menu context.
 
 Prefix any command with ``help`` (e.g., ``help run``) to view the command's help information.
+
+``jobs all`` includes this Agent's completed tasks. ``jobs result JOB_UUID
+[stdout|stderr|summary]`` retrieves a retained result without tasking the
+Agent. See :doc:`/server/operator-access`.
 Use any of the following flags after a command name to view the help information for that command:
 ``help``, ``-h``, ``--help``, ``?``, ``/?``
 

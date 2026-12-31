@@ -47,3 +47,12 @@ File-transfer commands
 ``upload``, ``download``, ``transfers`` and ``transfer`` use the typed streaming
 transfer service. See :doc:`file-transfers` for syntax, locations, progress,
 cancellation and component compatibility.
+
+Automation and task-result commands
+-----------------------------------
+
+The password-authenticated main menu has ``tokens create``, ``tokens list`` and
+``tokens revoke``. The secret from ``tokens create`` appears once and is not
+written to the CLI message log. ``jobs all`` lists retained Agent tasks, while
+``jobs result JOB_UUID [stdout|stderr|summary]`` reads a correlated result.
+See :doc:`/server/operator-access` for syntax, scopes, retention and Codex setup.

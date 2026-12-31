@@ -63,6 +63,7 @@ the HTTP/1.1, HTTP/2, and HTTP/3 protocols. HTTP/3 is the combination of HTTP/2 
 
    server/server
    server/configuration
+   server/operator-access
    server/logging
    server/x509
 

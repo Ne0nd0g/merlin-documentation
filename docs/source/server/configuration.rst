@@ -42,6 +42,11 @@ The ``server`` object accepts these launch settings:
 
 Omitted server keys use the normal flag defaults. Explicit launch flags override file values for that run. The next successful automatic save records the effective values. ``-config`` selects the file and ``-version`` prints a version; neither is a saved server setting.
 
+Automation tokens use a separate ``-token-store`` file, and the optional
+loopback MCP endpoint uses ``-mcp-addr``. Neither is a key in this configuration
+document. Keep the token store private and outside source control. See
+:doc:`operator-access` for issuance, revocation and result retention.
+
 Each listener ``options`` map uses the same names as :doc:`the listener reference </cli/listeners>`. ``Protocol`` is required and is one of ``HTTP``, ``HTTPS``, ``H2C``, ``HTTP2``, ``HTTP3``, ``SMB``, ``TCP``, or ``UDP``. Common keys are ``ID``, ``Protocol``, ``Name``, ``Description``, ``Authenticator``, ``PSK``, and ``Transforms``. ``ID`` is a UUID and may be omitted for a new definition. ``Transforms`` is an ordered, comma-separated list.
 
 HTTP, HTTPS, H2C, HTTP2, and HTTP3 also accept ``Interface``, ``Port``, ``JWTKey``, ``JWTLeeway``, and ``URLS``. HTTPS, HTTP2, and HTTP3 additionally accept ``X509Cert`` and ``X509Key`` paths. SMB accepts ``Pipe``. TCP and UDP accept ``Interface`` and ``Port``. Omitted listener options are filled from the same defaults shown by the CLI. Merlin saves the effective options, including generated IDs and JWT keys, before a restored listener begins serving agents. Certificate paths are saved; certificate bytes generated only in memory are not.

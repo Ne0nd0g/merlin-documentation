@@ -9,6 +9,11 @@ Tab completion can be used at any time to provide the user a list of commands th
 Merlin is equipped with a tab completion system that can be used to see what commands are available at any given time.
 Hit double tab to get a list of all available commands for the current menu context.
 
+The password-authenticated main menu also offers ``tokens create``, ``tokens
+list`` and ``tokens revoke`` for scoped automation credentials. ``jobs all``
+includes completed Agent tasks and ``jobs result JOB_UUID [channel]`` retrieves
+retained output. See :doc:`/server/operator-access`.
+
 .. code-block:: text
 
     Merlin» help

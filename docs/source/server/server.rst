@@ -32,6 +32,10 @@ Command Line Flags
             Default raw file-transfer chunk bytes (default 524288)
       -password string
             the password to for CLI RPC clients to connect to this server (default "merlin")
+      -token-store string
+            Protected local store for automation token records (default "data/operator-tokens.json")
+      -mcp-addr string
+            Optional loopback address for the built-in MCP control endpoint
       -secure
             Require client TLS certificate verification
       -tlsCA string
@@ -49,6 +53,15 @@ config
 ^^^^^^
 
 Use ``-config`` to load a versioned local configuration file and automatically save successful listener changes. See :doc:`configuration` for the full schema, restore behavior, file protection, and examples. An explicit launch flag overrides the value in the file for that run. Without ``-config``, listeners remain in memory only.
+
+Automation tokens and MCP
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``-token-store`` selects the protected local automation-token index. ``-mcp-addr``
+enables a separate loopback Streamable HTTP control endpoint for scoped read
+tools. Neither setting is saved with listener configuration. The operator
+password still has full gRPC access. See :doc:`operator-access` for grants,
+token lifecycle, result retention and Codex setup.
 
 addr
 ^^^^
