@@ -147,10 +147,14 @@ published:
      - ``v2.6.0``
      - ``github.com/Ne0nd0g/merlin-agent-dll/v2``
 
-Publish/install the shared message contract first, then the server and Agent,
-then the CLI generated from that server RPC contract. Build the DLL wrapper
-against Agent ``v2.7.0``. The existing Go module paths remain unchanged. The
-shared contract is additive, but retiring legacy file-transfer RPC behavior is
-an intentional compatibility break. Upgrade all routing parents before
+Publish the shared message contract first. Land the server RPC contract before
+building the CLI generated from it. Publish the compatible Agent and CLI code
+on their default branches and tag their releases. Build and publish the DLL
+wrapper against Agent ``v2.7.0``. Tag server ``v2.4.0`` after those companion
+versions are available: the server release archives build and include Agent,
+DLL and CLI binaries from their default branches. The existing Go module paths
+remain unchanged. The shared contract is additive, but retiring legacy
+file-transfer RPC behavior is an intentional compatibility break. Install the
+matching server, Agent and CLI set, and upgrade all routing parents before
 transferring files through peers. Standalone transfer support does not change
 Mythic integration dependencies.

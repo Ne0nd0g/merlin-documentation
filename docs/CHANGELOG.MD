@@ -8,6 +8,11 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 
 ## [Unreleased]
 
+### Changed
+
+- Clarify the first compatible file-transfer release order so combined server archives include matching Agent, DLL and CLI binaries.
+- Stop referring to a missing Sphinx static directory so strict HTML documentation builds pass.
+
 ### Added
 
 - Document standalone bounded file transfers, progress, cancellation, storage, retry and upgrade requirements across the server, CLI and Agent pages.
