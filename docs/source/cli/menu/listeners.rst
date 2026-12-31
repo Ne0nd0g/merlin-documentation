@@ -2,6 +2,8 @@
 Listener Menu
 #############
 
+With server ``-config`` enabled, the listener menu saves successful create, configure, start, stop, and delete commands before reporting success. A save error appears as a command error. See :doc:`server configuration </server/configuration>` for restoration and file recovery.
+
 Main
 ====
 
@@ -369,7 +371,10 @@ The ``main`` command returns to the Main menu
 restart
 -------
 
-The ``restart`` command stops the current listener and then immediately starts it. This is useful to apply configuration changes made with the ``set`` command.
+The ``restart`` command stops and rebinds a running HTTP-family listener at its configured address.
+When it reports success, the listener is serving again with the same ID, configuration, and agent routes.
+If it cannot bind or start serving, the command reports the startup error and the listener is not reported as running.
+Changes to ``URLS`` on a running HTTP-family listener apply immediately and do not require this command.
 
 .. code-block:: html
 

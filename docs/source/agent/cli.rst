@@ -20,7 +20,7 @@ The following command line flags can be used when executing Merlin agent:
       -http-client string
             The HTTP client to use for communication [go, winhttp] (default "go")
       -ja3 string
-            JA3 signature string (not the MD5 hash). Overrides -proto flag
+            JA3 signature string (not the MD5 hash). Overrides -proto & -parrot flags
       -killdate string
             The date, as a Unix EPOCH timestamp, that the agent will quit running (default "0")
       -listener string
@@ -117,7 +117,9 @@ documents a JA3 fingerprint for Merlin. Known JA3 signatures can be downloaded f
 
 **NOTE:** Make sure the input JA3 hash will enable communications with the Server. For example, if you leverage a JA3
 hash that only supports SSLv2 and the server does not support that protocol, then they will not be able to communicate.
-The ``-ja3`` flag will override the the ``-proto`` flag and will cause the agent to use the protocol provided in the JA3 hash.
+The ``-ja3`` flag will override the ``-proto`` and ``-parrot`` flags and will cause the agent to use the protocol provided in the JA3 hash.
+Automatic rollback applies only to a ``ja3`` command received while the agent is running. A startup ``-ja3``
+signature stays active until an operator changes it or the agent exits.
 
 killdate
 ========
@@ -151,7 +153,9 @@ parrot
 ======
 
 The ``-parrot`` flag is used to configure the HTTP TLS client to parrot or mimic a specific browser.
-This setting will override the ``-ja3`` flag.
+It applies to the ``https`` and ``h2`` protocols. On any other protocol, the agent ignores the value and starts with that
+protocol's default client. On ``https`` and ``h2``, the agent does not start when it does not recognize the value.
+The ``-ja3`` flag overrides this setting.
 Examples of some supported values are:
 
 * ``HelloChrome_Auto``
@@ -164,7 +168,11 @@ Examples of some supported values are:
 * ``Hello360_Auto``
 * ``HelloQQ_Auto``
 
-A full list of options can be found in the ``u_common.go`` file in the `utls library <https://github.com/refraction-networking/utls/tree/master>`_.
+The agent accepts the names in the `uTLS 1.8.2 <https://github.com/refraction-networking/utls/blob/v1.8.2/u_common.go>`_
+``u_common.go`` file, except ``HelloCustom`` and the names that contain ``PSK``.
+
+Automatic rollback applies only to a ``parrot`` command received while the agent is running. A startup ``-parrot``
+value stays active until an operator changes it or the agent exits.
 
 proto
 =====
@@ -183,13 +191,40 @@ The ``-proto`` flag specifies what protocol the Merlin Agent will use to communi
 * ``smb-bind`` protocol is for peer-to-peer agents to bind to a SMB named pipe and wait for a connection from a parent Agent
 * ``smb-reverse`` protocol is for peer-to-peer agents to connect to a SMB named pipe on a parent Agent
 
+.. _agent-proxy:
+
 proxy
 =====
 
-The ``-proxy`` flag is used to force HTTP/1.1 communications to go through a known proxy.
-At this time the Merlin Agent **WILL NOT** automatically detect if a host is configured to use a proxy.
+The ``-proxy`` flag selects a known proxy for HTTP/1.1 communications.
 The HTTP/2 protocol does not support using a proxy. If a proxy is required to egress a network,
 use the ``http`` or ``https`` protocols.
+
+On Windows, the WinHTTP client accepts an explicit HTTP proxy such as ``http://proxy.example:8080``
+for both HTTP and HTTPS requests. It selects that proxy in preference to Windows automatic
+proxy settings while retaining native WinHTTP destination handling. Proxy authentication and
+other proxy schemes are not supported by this client; invalid or unsupported proxy values
+return an error.
+
+.. note::
+
+    Loopback destinations can connect directly despite an explicit proxy. On Windows Server
+    2022 (build 20348), HTTP and HTTPS requests to a ``127.0.0.1`` origin went directly both
+    while the selected proxy was working and after it closed. Merlin preserves that native
+    behavior. Use a non-loopback destination when checking that traffic traverses a proxy.
+    This limitation concerns the destination; a proxy listening on loopback can still serve
+    requests for other destinations.
+
+    `WinINet documents implicit loopback bypass <https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-internetopenw>`_.
+    The `WinHTTP reference <https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopen>`_
+    does not specify the same behavior for its named-proxy mode. The recorded observation
+    does not establish identical behavior across all Windows versions or WinINet parity.
+
+When ``-proxy`` is empty, WinHTTP retains automatic Windows system/per-user proxy selection,
+including direct access when Windows selects it. This does not select a proxy from ``HTTP_PROXY``
+or ``HTTPS_PROXY``. The Go, JA3 and parrot clients use their own proxy configuration and do not
+discover Windows proxy settings. Clearing or rolling back a JA3 or parrot setting restores
+WinHTTP with the payload's original proxy value.
 
 psk
 ===

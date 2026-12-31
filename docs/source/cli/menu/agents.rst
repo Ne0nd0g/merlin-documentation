@@ -68,7 +68,7 @@ The ``core`` commands are available to every agent regardless of which operating
       ipconfig  | Get the network interface      | ipconfig
                 | information where the Agent is |
                 | running                        |
-      ja3       | Change the Agent's JA3 TLS     | ja3 signature
+      ja3       | Change the Agent's JA3 TLS     | ja3 signature [rollback-count]
                 | signature to the one provided  |
       jobs      | Display all unfinished jobs    | jobs
       kill      | Terminate a running process    | kill pid
@@ -411,29 +411,14 @@ The ``debug`` command is a switch used to enable or disable debug output to the 
 download
 --------
 
-.. note::
-    USAGE: ``download filePath``
+``download [--chunk-size BYTES] [--] filePath`` downloads an Agent-host file to
+``data/agents/<agent-id>/<source-basename>`` on the server. It returns a job ID;
+use ``transfer JOB_ID`` for receiver-confirmed progress and completion.
+Downloaded files are stored on the server, not the CLI host.
 
-The ``download`` command is used to download a file from the host where the agent is running back to the Merlin server.
-The file will be automatically saved in a folder with a name of the agent's identifier in the
-``data\agents\c1090dbc-f2f7-4d90-a241-86e0c0217786`` directory.
+Quote paths containing spaces and double backslashes where escaping is needed.
+See :doc:`../file-transfers` for examples, cancellation, timing and replacement.
 
-.. note::
-    Because ``\`` is used to escape a character, file paths require two (e.g., ``C:\\Windows``)
-
-.. note::
-    Enclose file paths containing a space with quotation marks (e.g.,. ``"C:\\Windows\\Program Files\\"``)
-
-.. warning::
-    Downloaded files are stored on the Merlin Server, not the place where the Merlin CLI is running.
-
-.. code-block:: text
-
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» download C:\\Windows\\hh.exe
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» [-]Created job NXnhJVRUSP for agent c1090dbc-f2f7-4d90-a241-86e0c0217786
-    [+]Results for job NXnhJVRUSP
-    [+]Successfully downloaded file C:\Windows\hh.exe with a size of 17920 bytes from agent to C:\merlin\data\agents\c1090dbc-f2f7-4d90-a241-86e0c0217786\hh.exe
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]»
 
 env
 ---
@@ -869,7 +854,7 @@ The ``info`` command is used to get information about a specific agent to includ
 * **Agent Failed Check In** - The total number of failed check in attempts
 * **Agent Kill Date** - The date the agent will quit running. ``1970-01-01T00:00:00Z`` signifies that the kill date is not set
 * **Agent Communication Protocol** - The protocol the agent is currently communicating over
-* **Agent JA3 TLS Client Signature** - The JA3 client signature. If empty then the default Merlin signature is being used
+* **Agent JA3 TLS Client Signature** - The active JA3 signature. After an automatic rollback it is empty, indicating that the protocol-selected client is in use.
 
 .. code-block:: text
 
@@ -1004,20 +989,22 @@ ja3
 ---
 
 .. note::
-    USAGE: ``ja3 signature``
+    USAGE: ``ja3 signature [rollback-count]``
 
 `JA3 is a method for fingerprinting TLS clients on the wire <https://engineering.salesforce.com/tls-fingerprinting-with-ja3-and-ja3s-247362855967>`_. Every TLS client has a unique signature depending on its configuration of the following TLS options: ``SSLVersion,Ciphers,Extensions,EllipticCurves,EllipticCurvePointFormats``.
 
 The ``ja3`` option allows the agent to create a TLS client based on the provided JA3 hash signature. This is useful to evade detections based on a JA3 hash for a known tool (e.g.,. Merlin). `This <https://engineering.salesforce.com/gquic-protocol-analysis-and-fingerprinting-in-zeek-a4178855d75f>`_ article documents a JA3 fingerprint for Merlin. Known JA3 signatures can be downloaded from https://ja3er.com/
 
 .. note::
-    Make sure the input JA3 hash will enable communications with the Server. For example, if you leverage a JA3 hash that only supports SSLv2 and the server does not support that protocol, then they will not be able to communicate. The ``-ja3`` flag will override the the ``-proto`` flag and will cause the agent to use the protocol provided in the JA3 hash.
+    The signature is checked before the server tasks the agent. The optional rollback count defaults to three consecutive failed sends. ``0`` disables rollback for that command. A successful check-in with the new signature resets the failure streak and keeps it active. A later ``ja3`` command, or a ``parrot`` command with a browser string, replaces the pending rollback policy.
 
-This example will create a TLS client with a JA3 hash of ``51a7ad14509fd614c7bb3a50c4982b8c`` that matches Java based malware such as Neutrino and Nuclear Exploit Kit (EK).
+If ``maxretry`` is lower than the rollback count, the agent restores its protocol-selected client at the ``maxretry`` limit and gives that client one ordinary check-in attempt. If that also fails, normal ``maxretry`` behavior applies. ``maxretry 0`` still permits a configured JA3 rollback. The rollback preserves queued results and other communication settings. A successful recovery clears the JA3 value shown by ``info`` and emits a server event. Startup ``-ja3`` is outside this rollback policy.
+
+The example selects a TLS 1.2 ClientHello with the shown cipher suites and extensions.
 
 .. code-block:: text
 
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» ja3 769,49161-49171-47-49156-49166-51-50-49159-49169-5-49154-49164-49160-49170-10-49155-49165-22-19-4-255,10-11-0,23-1-3-19-21-6-7-9-10-24-11-12-25-13-14-15-16-17-2-18-4-5-20-8-22,0
+    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» ja3 771,49195-49199-47,0-10-11-13,23-24,0 3
     Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]»
     [-] Created job DWXtIAdjYz for agent c1090dbc-f2f7-4d90-a241-86e0c0217786
 
@@ -1753,8 +1740,8 @@ parrot
     USAGE: ``parrot browserString``
 
 The ``parrot`` command changes the HTTP client's TLS configuration to match the provided browser string.
+It takes effect on the running agent and replaces an active ``ja3`` signature.
 Tab completion contains **some** of, but not all, the supported browser strings.
-This setting will override the ``ja3`` setting.
 Examples of some supported values are:
 
 * ``HelloChrome_Auto``
@@ -1767,8 +1754,16 @@ Examples of some supported values are:
 * ``Hello360_Auto``
 * ``HelloQQ_Auto``
 
-A full list of options can be found in the ``u_common.go`` file in the `utls library <https://github.com/refraction-networking/utls/tree/master>`_.
+The agent accepts the names in the `uTLS 1.8.2 <https://github.com/refraction-networking/utls/blob/v1.8.2/u_common.go>`_ ``u_common.go`` file, except ``HelloCustom`` and the names that contain ``PSK``.
 
+.. note::
+    The agent must use the ``https`` or ``h2`` protocol. On any other protocol, or when the agent does not recognize the browser string, the command returns an error and the agent keeps its current client.
+
+Use ``parrot ""`` to return the agent to its protocol's default client. This does not clear an active ``ja3`` signature; use ``ja3 ""`` for that, which also clears the browser string.
+
+If the agent cannot check in with the new browser string, it returns to its protocol's default client after three consecutive failed sends, or at the ``maxretry`` limit if that is lower. The default client then gets one ordinary check-in attempt. If that also fails, normal ``maxretry`` behavior applies. The count of three cannot be changed. A successful check-in resets the failure streak and keeps the browser string active.
+
+The rollback preserves queued results. It does not restore a ``ja3`` signature that the browser string replaced, and the server does not emit an event for it. Startup ``-parrot`` is outside this rollback policy.
 
 pipes
 -----
@@ -2772,21 +2767,20 @@ Depending on the child Agent type and configuration, the child Agent will remain
 upload
 ------
 
-.. note::
-    USAGE: ``upload sourceFilePath destinationFilePath``
+``upload [--chunk-size BYTES] [--] sourceFilePath destinationFilePath`` reads a
+file on the CLI host, stages it on the server, and delivers it to the supplied
+Agent-host destination. It returns the job ID before staging completes and keeps
+the CLI interactive. Quote paths containing spaces; use ``--`` for paths that
+start with ``-``. See :doc:`../file-transfers` for storage and cleanup behavior.
 
-The ``upload`` command is used to upload a file *from* the Merlin server *to* the host where the Merlin agent is running. The command is called by proving the location of the file on the Merlin server followed by the location to save the file on the host where the Merlin agent is running.
+transfer / transfers
+--------------------
 
-.. note::
-    Because ``\`` is used to escape a character, file paths require two (e.g., ``C:\\Windows``)
+``transfers`` lists transfers for the current Agent. ``transfer JOB_ID`` shows
+staging and receiver-confirmed delivery progress. ``transfer cancel JOB_ID``
+requests cancellation; remote cleanup follows the Agent's ordinary check-ins.
+See :doc:`../file-transfers` for terminal states and destination preservation.
 
-.. note::
-    Enclose file paths containing a space with quotation marks (e.g.,. ``"C:\\Windows\\Program Files\\"``)
-
-.. code-block:: text
-
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» upload C:\\SysinternalsSuite\\PsExec.exe C:\\Windows\\PsExec.exe
-    Merlin[agent][c1090dbc-f2f7-4d90-a241-86e0c0217786]» [-]Created job vXJsZdZLPP for agent c1090dbc-f2f7-4d90-a241-86e0c0217786
 
 uptime
 ------

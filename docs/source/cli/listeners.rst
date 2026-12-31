@@ -14,6 +14,12 @@ Some Listeners have an associated associated server, like an HTTP server, not to
 Peer-to-peer Listeners do not have a server because traffic is passed to them through delegate messages, they don't
 actually bind to a network interface.
 
+Restarting a running HTTP, HTTPS, H2C, HTTP2, or HTTP3 listener rebinds its configured address and resumes agent
+traffic on its configured paths. The listener keeps its ID and configuration. If the address cannot be rebound or
+serving cannot start, the restart reports an error and the listener is not reported as running.
+
+When the server starts with :doc:`-config </server/configuration>`, successful listener creation, option edits, starts, stops, and deletion are saved before success is reported. The next server process restores each listener ID, its complete options, and its running or stopped state. A save failure is surfaced to the operator; inspect the live state and file before retrying. Without ``-config``, listener changes remain in memory.
+
 Available Listener types are:
 
 * **HTTP** - Uses the HTTP/1.1 protocol to communicate with Merlin Agents without TLS
@@ -67,9 +73,7 @@ ID
 The ``ID`` is a UUID for the instantiated listener tracked on the Merlin Server.
 If this value is not set, a random one will be generated when the Listener is created.
 
-The ``ID`` field can be set to a specific UUID before it is created.
-This is useful when the Server is restarted and the Listener needs to be recreated.
-It is also useful when a peer-to-peer Agent was configured to communicat with a specific Listener ID does not exist.
+The configuration file preserves listener IDs across process restarts. A peer-to-peer listener can still be created with a specific UUID through the CLI. HTTP-family listener creation assigns an ID even if one was supplied through the CLI; saved IDs are restored from the trusted configuration file.
 
 .. _Listener Name:
 
@@ -203,9 +207,15 @@ The ``Port`` configuration option is used to set the port that the Listener will
 URLS
 ----
 
-The ``URLS`` configuration option is used to set the URLs that the HTTP server can receive Merlin Agent traffic on.
-Provide a comma separated list of URLs as a string.
-The HTTP server will reject Agent messages that are received on URLs not in the list.
+The ``URLS`` configuration option sets the path patterns on which an HTTP-family listener receives Merlin Agent traffic.
+The default is ``/``. Provide a comma-separated list such as ``/one,/two``; spaces around entries are trimmed.
+An exact path such as ``/one`` matches that path, while a pattern ending in ``/`` also matches paths beneath it.
+
+Changing ``URLS`` on a running listener takes effect for the next request without stopping or restarting it.
+Added paths receive traffic, removed paths stop routing, and retained paths continue to work. The value shown by
+``info`` reflects the active list. Empty, duplicate, malformed, or conflicting entries return an error and leave
+the previous list and routes in place. Specify path patterns; full URLs and query-bearing entries have no defined
+behavior here.
 
 .. _X509Cert:
 

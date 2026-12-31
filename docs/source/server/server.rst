@@ -20,12 +20,16 @@ Command Line Flags
     Usage of merlin-server:
       -addr string
             The address to listen on for client connections (default "127.0.0.1:50051")
+      -config string
+            Load and save server and listener configuration at this path
       -debug
             Enable debug logging
       -dotnetBin string
             File path to the 'dotnet' executable used by the SharpGen module; defaults to 'dotnet' resolved from the server's PATH (default "dotnet")
       -extra
             Enable extra debug logging
+      -file-transfer-chunk-size int
+            Default raw file-transfer chunk bytes (default 524288)
       -password string
             the password to for CLI RPC clients to connect to this server (default "merlin")
       -secure
@@ -40,6 +44,11 @@ Command Line Flags
             Enable trace logging
       -version
             Print the version number and exit
+
+config
+^^^^^^
+
+Use ``-config`` to load a versioned local configuration file and automatically save successful listener changes. See :doc:`configuration` for the full schema, restore behavior, file protection, and examples. An explicit launch flag overrides the value in the file for that run. Without ``-config``, listeners remain in memory only.
 
 addr
 ^^^^
@@ -71,8 +80,9 @@ The ``dotnetBin`` flag sets the file path to the ``dotnet`` executable the ``Sha
 Set it when the .NET SDK is installed somewhere that is not on the Server's ``PATH`` (for example
 ``$HOME/.dotnet/dotnet`` when installed with the ``dotnet-install.sh`` script).
 
-This is a Server-launch setting only; the ``dotnet`` executable path is intentionally **not** an operator-controllable
-module option, because allowing a remote operator to choose the executable is remotely exploitable (see security
+This is a server-startup setting, supplied by the launch flag or protected local configuration file. The
+``dotnet`` executable path is intentionally **not** an operator-controllable module option or mutable through
+an operator RPC, because allowing a remote operator to choose the executable is remotely exploitable (see security
 advisory ``GHSA-gmq6-43v4-9vrv``).
 
 extra
@@ -176,3 +186,13 @@ Mutual TLS
 The Merlin Server can be configured to use mutual TLS authentication with the Merlin CLI (not for Merlin Agent connections).
 Use the ``secure`` flag to enable mutual TLS authentication and the ``tlsCA`` flag to provide a Certificate Authority
 file that was used to sign the client certificates.
+
+
+file-transfer-chunk-size
+------------------------
+
+Sets the default raw bytes per upload/download chunk, from 1024 through 1048576
+inclusive. The default is 524288. It is saved as ``fileTransferChunkSize`` with
+``-config``; explicit flags take precedence. Per-command overrides affect only
+that transfer. See :doc:`/cli/file-transfers` for staging, scheduling, progress,
+cancellation and the required component upgrade.

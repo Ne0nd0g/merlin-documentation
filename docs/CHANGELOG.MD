@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 Use `sphinx-build --version` to determine the current version of sphinx in use
 
+## [Unreleased]
+
+### Added
+
+- Document standalone bounded file transfers, progress, cancellation, storage, retry and upgrade requirements across the server, CLI and Agent pages.
+- Document the protected server configuration file, launch flag precedence, and automatic listener restoration and saves. Thanks to @k33pn3xtlvl for proposing server-side listener persistence in [PR #154](https://github.com/Ne0nd0g/merlin/pull/154).
+
+### Changed
+
+- Clarify the first compatible file-transfer release order so combined server archives include matching Agent, DLL and CLI binaries.
+- Stop referring to a missing Sphinx static directory so strict HTML documentation builds pass.
+- Document WinHTTP's explicit HTTP proxy selection, unsupported authentication, automatic Windows selection when no payload proxy is supplied, and observed direct routing of loopback destinations on Windows Server 2022.
+- Document JA3 rollback counts, recovery behavior, agent information, and the startup JA3 exception.
+- Document the `parrot` command's required protocols, error handling, reset, JA3 replacement and rollback, and the browser strings the agent accepts.
+- Correct the startup precedence of `-ja3` and `-parrot`: `-ja3` overrides `-parrot`.
+- Document immediate `URLS` updates and validation for running HTTP-family listeners.
+- Document reliable HTTP-family listener restart and startup errors.
+
 ## 2.2.0 - 2024-02-19
 
 ### Added

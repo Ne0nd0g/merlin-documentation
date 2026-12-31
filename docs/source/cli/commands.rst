@@ -40,3 +40,10 @@ New commands must implement the ``Command`` interface which has the following fu
 
 .. note::
     Once a new command file has been added to the directory, it must be added to the ``load`` function in ``commands/repository/repository.go``
+
+File-transfer commands
+----------------------
+
+``upload``, ``download``, ``transfers`` and ``transfer`` use the typed streaming
+transfer service. See :doc:`file-transfers` for syntax, locations, progress,
+cancellation and component compatibility.
