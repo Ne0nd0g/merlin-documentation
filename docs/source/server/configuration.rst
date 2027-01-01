@@ -63,6 +63,34 @@ File protection and errors
 
 New configuration files are owner-only (mode ``0600`` on POSIX). Merlin refuses existing files with group or other permissions and refuses symlink targets. Place the file in a directory writable by the Merlin process. A save failure is reported to the operator; Merlin attempts to restore the previous live listener state. If rollback fails, or replacement occurred but directory sync failed, the error explicitly reports partial application or uncertain durability. Inspect the live listener list and the file before retrying. Manual file edits take effect on the next server start; there is no live reload.
 
+Agent message limits and recovery
+---------------------------------
+
+Raw Agent HTTP request bodies are limited to **64 MiB**, including encoding and
+encryption overhead, whether their length is declared or unknown. Oversized
+messages are rejected as a whole, not truncated. Ordinary multi-megabyte output
+remains supported; use bounded file transfers for large files. The stricter
+file-envelope and retained-buffer limits remain unchanged. At most four legacy
+request decoders that cannot use the file-envelope reservation budget run at
+once; further requests receive busy backpressure and retry through the normal
+Agent schedule.
+
+Callback padding must be between **0 and 1048576 bytes (1 MiB)**. The server
+rejects larger or negative values in reported Agent information and operator
+padding commands rather than clamping them. Invalid padding metadata leaves the
+previous Agent information intact. Keep Agent launch/build padding within this
+range; the default remains 4096 bytes.
+
+Malformed traffic never clears an established callback's authentication or
+replaces its listener association. A callback with genuinely stale enrollment
+requires an explicit recovery decision: in the password-authenticated CLI main
+menu, use ``remove CALLBACK_UUID`` to remove the stale server record before
+allowing that callback to enroll again. This removes its recorded callback
+metadata; verify the identity and preserve needed notes first. Fresh enrollment
+and authenticated messages continue normally. An empty peer-link refresh can
+use an existing operator-approved or child-authenticated relationship, but cannot
+claim a new child route by naming its UUID.
+
 Examples
 --------
 

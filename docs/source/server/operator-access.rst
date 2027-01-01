@@ -78,6 +78,13 @@ and detail reads as well as writes. A guessed job ID from another callback is
 reported as missing. Unclassified future RPCs and the shared ``Listen`` event
 stream are denied to tokens.
 
+A token with listener UUID limits cannot create listeners: creation assigns a new
+identity outside its existing-listener list. It can still manage the permitted
+existing listeners. Use the password or an authorized token without listener
+UUID limits when creating a listener. Link and unlink operations require both
+callback UUIDs to be permitted, including unlink commands sent through the
+arbitrary-command RPCs.
+
 Task results
 ------------
 
@@ -92,7 +99,11 @@ available. Result states are ``pending``, ``complete``, ``missing`` and
 ``unavailable``. An empty completed channel is still complete. Ordinary Agent
 stdout and stderr are separate; Agent-info, SOCKS and transfer tasks expose a
 typed or summary outcome where applicable. Reads never poll or queue an Agent
-job.
+job. Invalid channels are rejected consistently for missing and forbidden job
+IDs. Merlin accepts ordinary results only when the authenticated callback,
+result callback ID, stored job owner, task token and task state agree; rejected
+output is neither published nor written to callback logs, and does not complete
+a task.
 
 Merlin keeps jobs for the running server's lifetime. Verified output is spooled
 in ``data/temp/job-results/`` with owner-only access and cleared on a clean

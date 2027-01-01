@@ -1728,7 +1728,10 @@ padding
 The ``padding`` control type is used to change the _maximum_ size of a message's padding.
 A random value between 0 and the maximum padding value is selected on a per message basis and added to the end of each message.
 This is used in an attempt to evade detection when a program looks for messages with same size beaconing out.
-The default is 4096. There is no response on the CLI after the instruction has been provided to the agent.
+The default is 4096. The server accepts values from 0 through 1048576 bytes
+(1 MiB), rejects values outside that range before tasking, and applies the same
+bound to reported Agent information. There is no response on the CLI after the
+instruction has been provided to the agent.
 You can verify the setting was changed using the ``agent info`` command.
 
 .. code-block:: text

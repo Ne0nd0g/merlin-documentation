@@ -31,6 +31,12 @@ A download reads the source on the Agent host. Its final destination is on the
 server working directory. It does not copy the file onto the CLI host. Windows
 and POSIX source names are reduced to their final filename component.
 
+Generated output from an existing producer task, such as a minidump, instead
+uses ``data/agents/<agent-id>/artifacts/<job-id>/<source-basename>`` on the
+server. The job directory is assigned by the server and created privately after
+transfer admission. A generated filename cannot select the callback's
+``log.txt`` audit file. Use ``transfer JOB_ID`` to inspect the actual destination.
+
 Quote paths containing spaces. Use doubled backslashes where the CLI parser
 uses backslash escaping. Put ``--`` before positional paths beginning with ``-``.
 The optional ``--chunk-size`` can appear before or after positional arguments,

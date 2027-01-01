@@ -135,6 +135,9 @@ padding
 The ``-padding`` flag is maximum amount of data that will be randomly selected and appended to every message.
 The default value is 4096 bytes. The data padding is intended to increase the detection difficulty for idle checkin
 behavior when the message size was fixed everytime.
+The server accepts reported padding from 0 through 1048576 bytes (1 MiB); larger
+or negative values are rejected, so keep launch and build settings within that
+range.
 
 parrot
 ======
