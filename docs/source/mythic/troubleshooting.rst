@@ -21,7 +21,7 @@ Check which listener the URL reaches
 ------------------------------------
 
 The ordinary ``http`` container may listen on port 80. Its availability does
-not establish that ``merlin_native`` is listening. Check the native profile's
+not establish that ``merlin_c2`` is listening. Check the native profile's
 internal server, configured bind address, port exposure and exact request path.
 For HTTP/3, check UDP exposure; a successful TCP connection proves nothing about
 the QUIC listener. Also verify that the C2 service can reach its configured
@@ -62,3 +62,12 @@ that recovery only to a profile you own and are authorized to stop; do not
 reset the Mythic stack or stop another operation's services. The upstream
 lifecycle issue remains unresolved. Waiting for startup reduced exposure but
 did not eliminate it, and recovery does not establish agent restart continuity.
+
+Configuration editor rejects its own file
+-----------------------------------------
+
+Early development images registered a relative server folder. With the v4 SDK,
+opening ``config.json`` failed with "not within the container's C2 server folder
+path". Updated images let the SDK derive an absolute folder. Rebuild the matching
+C2 image and replace only that service. Changing secrets or filesystem permissions
+does not repair this registration error. The current service is ``merlin_c2``.

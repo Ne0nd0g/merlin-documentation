@@ -68,3 +68,7 @@ Limits
 The native C2 repository's ``VALIDATION.md`` records the same public coverage
 and boundaries. These checks support the unpublished development integration;
 they do not constitute image publication or a general compatibility guarantee.
+
+The December 2026 live results used the development profile name
+``merlin_native``. The profile is now named ``merlin_c2``; the rename and
+configuration-editor checks are separate from those historical live cases.

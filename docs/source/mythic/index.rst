@@ -16,10 +16,10 @@ Choose the integration that matches the agent you intend to run:
      - A Mythic-built Merlin payload talks to Mythic's separate ``http`` C2 profile.
      - Uses the Mythic message format and the profile's ``AESPSK`` settings.
    * - Native standalone Merlin
-     - A released standalone Merlin Agent talks to ``merlin_native`` using Merlin's native wire format.
+     - A released standalone Merlin Agent talks to ``merlin_c2`` using Merlin's native wire format.
      - Uses matching native protocol, PSK, authentication and transform settings.
    * - Mythic-built native payload
-     - Select ``merlin_native`` when building a Merlin payload in Mythic. The wrapper selects the native Merlin client.
+     - Select ``merlin_c2`` when building a Merlin payload in Mythic. The wrapper selects the native Merlin client.
      - Shares native listener settings. Building this artifact is distinct from running the released standalone Agent.
 
 The native C2 service owns its listeners, authentication and translation to
@@ -61,8 +61,8 @@ Documentation inside Mythic
 
 Mythic installs the payload's ``documentation-payload/merlin`` pages under
 **Agents → merlin**, including the existing command reference. The native C2
-package installs ``documentation-c2/merlin_native`` under **C2 Profiles → Merlin
-native HTTP profile**. Both packages enable the corresponding documentation in
+package installs ``documentation-c2/merlin_c2`` under **C2 Profiles → Merlin C2
+profile**. Both packages enable the corresponding documentation in
 their root ``config.json``. The native profile page is present only when its
 package is installed. Use Mythic's documentation navigation rather than a
 hard-coded host or port.

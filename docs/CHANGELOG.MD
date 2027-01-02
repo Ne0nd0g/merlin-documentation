@@ -8,6 +8,10 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 
 ## [Unreleased]
 
+### Changed
+
+- Document the `merlin_c2` service name and native profile configuration-file repair.
+
 ### Added
 
 - Add Mythic integration, native setup, troubleshooting and precise validation coverage, with navigation to bundled documentation.

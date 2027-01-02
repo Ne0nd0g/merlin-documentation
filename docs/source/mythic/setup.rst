@@ -38,9 +38,9 @@ you own: Mythic installation can start services and update documentation.
    override the local source. The v4 manifest already omits ``remote_images``.
    Ensure the deployment uses local build contexts for both services, including
    any existing ``merlin_use_build_context`` or
-   ``merlin_native_use_build_context`` setting.
+   ``merlin_c2_use_build_context`` setting.
 3. The C2 Dockerfile defaults to major 3. For a local v4 installation, set the
-   staged ``C2_Profiles/merlin_native/Dockerfile`` default
+   staged ``C2_Profiles/merlin_c2/Dockerfile`` default
    ``ARG MYTHIC_MAJOR=4`` before Mythic builds it. The payload source must also
    be from the v4 integration; a C2 build argument does not switch the payload SDK.
 4. Install each complete staged folder from the isolated Mythic checkout:
@@ -58,19 +58,19 @@ For an explicit local C2 image build from the native repository root:
 
 .. code-block:: sh
 
-   docker build --build-arg MYTHIC_MAJOR=3 -t merlin-native:mythic3-local C2_Profiles/merlin_native
-   docker build --build-arg MYTHIC_MAJOR=4 -t merlin-native:mythic4-local C2_Profiles/merlin_native
+   docker build --build-arg MYTHIC_MAJOR=3 -t merlin-c2:mythic3-local C2_Profiles/merlin_c2
+   docker build --build-arg MYTHIC_MAJOR=4 -t merlin-c2:mythic4-local C2_Profiles/merlin_c2
 
 These are local example tags, not published images. The payload image builds
 from ``Payload_Type/merlin`` in its matching source tree. Building images alone
-does not install Mythic metadata or documentation. Repository ownership,
-published image names/tags/platforms and final v4 publication remain release
-decisions.
+does not install Mythic metadata or documentation. The selected repository
+destination is ``MythicC2Profiles/merlin``; publication is pending. Published
+image names/tags/platforms and final v4 publication remain release decisions.
 
 Configure the native listener
 -----------------------------
 
-Edit the installed C2 service's ``merlin_native/config.json`` before starting
+Edit the installed C2 service's ``merlin_c2/config.json`` before starting
 its internal server. The root ``backend`` is the reachable Mythic HTTP(S)
 ``/agent_message`` URL. It is a separate connection from the agent-facing
 listener. The ``instances`` array contains one or more listeners:
@@ -161,7 +161,7 @@ Associate the payload and run the intended agent
 
 1. Configure the listener settings. ``payload_uuid`` may be empty while
    creating the first payload record; the build check permits this bootstrap.
-2. In Mythic, build a Merlin payload using ``merlin_native`` with matching
+2. In Mythic, build a Merlin payload using ``merlin_c2`` with matching
    settings. Enable the ``verbose`` and ``debug`` build options when diagnosing
    that artifact. Choose a future UTC kill date.
 3. Copy the completed payload record's UUID into the listener. A missing, nil
