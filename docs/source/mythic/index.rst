@@ -20,7 +20,7 @@ Choose the integration that matches the agent you intend to run:
      - Uses matching native protocol, PSK, authentication and transform settings.
    * - Mythic-built native payload
      - Select ``merlin_c2`` when building a Merlin payload in Mythic. The wrapper selects the native Merlin client.
-     - Shares native listener settings. Building this artifact is distinct from running the released standalone Agent.
+     - Default native workflow: each artifact supplies its own payload association automatically. No listener UUID copy is needed.
 
 The native C2 service owns its listeners, authentication and translation to
 Mythic's ``/agent_message`` endpoint. It does not require the ordinary ``http``
@@ -28,10 +28,14 @@ container or a separate Translation Container. The Merlin payload-type
 container provides build options and Mythic commands; it is still needed for
 the native path. A Merlin Server or Merlin CLI is not needed in this topology.
 
-For standalone agents, a Mythic payload record supplies the association UUID
-used by the listener. Creating that record does not mean its generated binary
-must be executed. The completed native live checks ran the released standalone
-Agent; ordinary HTTP controls ran Mythic-built payloads.
+For the default native workflow, configure and start ``merlin_c2``, build a
+Merlin payload using that profile, and run the downloaded artifact. Each build
+carries its own Mythic payload association.
+
+Released standalone agents are also supported. They use an explicitly configured
+``payload_uuid`` fallback referring to a completed Mythic payload record; that
+record's generated binary does not have to run. The listener never selects the
+newest payload or guesses an association.
 
 .. toctree::
    :maxdepth: 1

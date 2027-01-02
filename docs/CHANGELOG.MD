@@ -10,6 +10,8 @@ Use `sphinx-build --version` to determine the current version of sphinx in use
 
 ### Changed
 
+- Make Mythic-built native payloads the default documented workflow, with automatic per-build association and an optional explicit standalone fallback.
+
 - Document the `merlin_c2` service name and native profile configuration-file repair.
 
 ### Added

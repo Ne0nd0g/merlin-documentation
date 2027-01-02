@@ -51,8 +51,9 @@ you own: Mythic installation can start services and update documentation.
       ./mythic-cli install folder /path/to/staged-merlin-payload
 
 5. Check that both services registered and that the installed documentation
-   contains the native profile and Merlin payload pages. The internal native
-   server cannot start until a listener has its real payload UUID and settings.
+   contains the native profile and Merlin payload pages. Configure the native
+   listener before starting its internal server. No payload UUID is needed for
+   the default Mythic-built workflow.
 
 For an explicit local C2 image build from the native repository root:
 
@@ -102,8 +103,8 @@ listener. The ``instances`` array contains one or more listeners:
      - ``transforms``
      - Identical ordered comma-separated chain ending in ``gob-base``.
    * - ``payload_uuid``
-     - UUID of the completed native payload record
-     - Associates initially unknown native agents with that record.
+     - Optional standalone association override
+     - Omit for Mythic-built agents. For released standalone agents, explicitly name their completed Mythic payload record.
    * - ``cert_file``, ``key_file``
      - Listener-side TLS files
      - Required for ``https``, ``h2`` and ``http3``; paths are relative to the internal server working directory.
@@ -112,6 +113,8 @@ listener. The ``instances`` array contains one or more listeners:
 ``https://listener.example``. Put the port in ``callback_port`` and the path in
 ``post_uri``. Do not embed a port, path, credentials or query in ``callback_host``.
 Use distinct bind addresses for separate listeners on the same network protocol.
+Each instance has one transform chain. Different instances may use different
+chains simultaneously; paths within an instance do not select separate chains.
 The current build check does not establish support for a different external
 port translated to an internal listener port.
 
@@ -156,28 +159,61 @@ does not make PSK matching optional; a transform's encoding is not a claim of
 confidentiality. Keep native secrets out of source control, shared diagnostics
 and command history.
 
-Associate the payload and run the intended agent
-------------------------------------------------
+Build and run a native Mythic payload
+-------------------------------------
 
-1. Configure the listener settings. ``payload_uuid`` may be empty while
-   creating the first payload record; the build check permits this bootstrap.
-2. In Mythic, build a Merlin payload using ``merlin_c2`` with matching
-   settings. Enable the ``verbose`` and ``debug`` build options when diagnosing
-   that artifact. Choose a future UTC kill date.
-3. Copy the completed payload record's UUID into the listener. A missing, nil
-   or invalid UUID prevents the native server from starting.
-4. Start the native profile's internal server using Mythic's normal controls.
-5. For a standalone Agent, set its existing ``-proto``, ``-url``, ``-auth``,
-   ``-transforms`` and ``-psk`` settings to match. ``-url`` is the full reachable
-   URL, including port and path. Use ``-v`` and ``-debug`` and a future Unix-epoch
-   ``-killdate`` for a bounded diagnostic run. Supply secrets through a private
-   launch mechanism; the released Agent supports arguments on standard input
-   when it is started with no command-line arguments.
-6. Verify the callback and a benign ``pwd`` task in Mythic. Match callback ID,
-   task ID, successful completion and the expected directory; see
-   :doc:`troubleshooting`.
+1. Configure the native listener and start its internal server through Mythic's
+   normal controls. Omit ``payload_uuid`` (an empty value is also accepted).
+2. Build a Merlin payload using ``merlin_c2`` and matching native settings.
+   Choose a future UTC kill date. Enable ``verbose`` and ``debug`` for diagnosis.
+3. Download and execute the generated artifact. Its embedded payload UUID is
+   sent automatically as ``X-Mythic-Payload-UUID`` alongside the native messages.
+   Do not configure that reserved header yourself; custom-header collisions are
+   rejected. Any intervening proxy must preserve it.
+4. Verify the correct payload association, callback metadata and a successful
+   completed ``pwd`` task, including exact task/callback/directory correlation.
 
-Executing a Mythic-built native artifact instead is a separate path. Its build
-support does not extend the recorded standalone live coverage to that artifact
-or to Windows. For ordinary HTTP payloads, retain the separate ``http`` profile
-and its own configuration; these native settings do not replace it.
+Multiple builds may use the same listener. Each build identifies its own payload
+record, and an authenticated agent's association is fixed after registration.
+The header is routing metadata, not an authentication credential; it does not
+replace native authentication or change the native body format. Ordinary HTTP
+payloads retain the separate ``http`` profile and its configuration.
+
+For example, the following listener structure needs no payload UUID. Replace
+``CHANGE_ME`` privately before use; do not commit the resulting secret:
+
+.. code-block:: json
+
+   {
+     "backend": "http://mythic_server:17443/agent_message",
+     "instances": [{
+       "protocol": "http",
+       "address": "0.0.0.0:8080",
+       "paths": ["/"],
+       "psk": "CHANGE_ME",
+       "authenticator": "opaque",
+       "transforms": "jwe,gob-base"
+     }]
+   }
+
+Released standalone agents
+--------------------------
+
+A released standalone Agent carries no Mythic payload identity. Create a matching
+completed Merlin payload record and set the listener's optional ``payload_uuid``
+to that record's UUID. The generated association artifact need not execute.
+This override applies only when the request has no built-in identity; a
+Mythic-built agent still uses its own record on that listener.
+
+Configure the standalone Agent's existing ``-proto``, full ``-url`` (including
+port/path), ``-auth``, ``-transforms`` and ``-psk`` to match. Use ``-v -debug``
+and a future Unix-epoch ``-killdate`` for bounded diagnosis. Supply secrets
+privately; the released Agent accepts arguments on standard input when launched
+without command-line arguments. No released Agent change is required.
+
+Without either association, the listener starts normally but rejects that
+standalone connection with HTTP 428 and an actionable diagnostic. Other
+listeners and correctly associated agents remain usable. A supplied malformed
+or nil configuration UUID is an error. Do not share a fallback between
+standalone agents that need different payload records; use separate listener
+configurations for their explicit associations.
